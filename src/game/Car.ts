@@ -37,6 +37,7 @@ export class Car {
   public readonly width = 18;
   public readonly height = 32;
   public readonly radius = 15;
+
   private stallTime = 0;
 
   constructor(id: number, track: Track, brain: NeuralNetwork | null, tint: string) {
@@ -101,10 +102,15 @@ export class Car {
       clamp(alignment, -1, 1),
       clamp(laneScore, 0, 1),
     ];
+
     const outputs = this.brain.feedForward(inputs);
-    const steer = clamp(outputs[0] ?? 0, -1, 1);
-    const throttle = clamp(((outputs[1] ?? 0) + 1) / 2, 0, 1);
-    const brake = clamp(((outputs[2] ?? 0) + 1) / 2, 0, 1);
+    const rawSteer = outputs[0] ?? 0;
+    const rawThrottle = outputs[1] ?? 0;
+    const rawBrake = outputs[2] ?? 0;
+
+    const steer = clamp(rawSteer, -1, 1);
+    const throttle = rawThrottle > 0.08 ? clamp(rawThrottle, 0, 1) : 0;
+    const brake = rawBrake > 0.35 ? clamp(rawBrake, 0, 1) : 0;
 
     return {
       steer,

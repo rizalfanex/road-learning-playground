@@ -6,7 +6,7 @@ import { Car } from './Car';
 import { SensorSystem } from './Sensors';
 
 const NETWORK_LAYERS = [12, 14, 10, 3];
-const STORAGE_KEY = 'neurodrive-lab-best-brain-v1';
+const STORAGE_KEY = 'road-learning-playground-best-brain-v1';
 const MAX_GENERATION_TIME = 42;
 
 export interface SimulationOptions {
@@ -14,6 +14,7 @@ export interface SimulationOptions {
   mode: DriverMode;
   populationSize: number;
   mutationRate: number;
+  kalmanEnabled: boolean;
 }
 
 export class Simulation {
@@ -148,7 +149,12 @@ export class Simulation {
       laps: best?.laps ?? 0,
       checkpoints: best?.passedCheckpoints ?? 0,
       fps,
-      status: this.options.mode === 'ai' ? 'Training generation ' + this.generation : 'Manual driving mode',
+      status:
+        this.options.mode === 'ai'
+          ? this.generation === 1
+            ? 'Generation 1: random exploration'
+            : 'Generation ' + this.generation + ': evolved population'
+          : 'Manual driving mode',
       mode: this.options.mode,
     };
   }
@@ -199,7 +205,13 @@ export class Simulation {
 
         brains.push(child);
       } else {
-        brains.push(new NeuralNetwork(NETWORK_LAYERS));
+        const randomBrain = new NeuralNetwork(NETWORK_LAYERS);
+
+        if (this.generation === 1) {
+          randomBrain.mutate(0.18, 0.2);
+        }
+
+        brains.push(randomBrain);
       }
     }
 

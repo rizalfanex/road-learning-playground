@@ -757,3 +757,21 @@ h2 {
   border-radius: 12px;
   background: #f8fafc;
 }
+
+
+/* Stable gameplay viewport: prevents the canvas area from growing awkwardly during resize. */
+.canvas-shell {
+  height: clamp(520px, 62vh, 680px) !important;
+  min-height: 0 !important;
+}
+
+.game-canvas {
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
+@media (max-width: 760px) {
+  .canvas-shell {
+    height: clamp(440px, 58vh, 560px) !important;
+  }
+}

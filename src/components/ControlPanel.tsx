@@ -9,6 +9,7 @@ interface ControlPanelProps {
   mutationRate: number;
   speedMultiplier: number;
   distanceUnit: DistanceUnit;
+  kalmanEnabled: boolean;
   paused: boolean;
   followBest: boolean;
   showSensors: boolean;
@@ -19,6 +20,7 @@ interface ControlPanelProps {
   onMutationRateChange: (value: number) => void;
   onSpeedMultiplierChange: (value: number) => void;
   onDistanceUnitChange: (value: DistanceUnit) => void;
+  onKalmanEnabledChange: (value: boolean) => void;
   onPausedChange: (value: boolean) => void;
   onFollowBestChange: (value: boolean) => void;
   onShowSensorsChange: (value: boolean) => void;

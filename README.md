@@ -42,6 +42,16 @@ The simulator is designed for learning, classroom demonstrations, portfolio pres
 - Production-oriented TypeScript structure
 - Static deployment ready
 
+## Training Realism
+
+Generation 1 intentionally starts from untrained random neural-network policies. This means early driving behavior may be unstable, inefficient, or short-lived. After each generation, the simulator selects the strongest controllers, applies crossover and mutation, and creates a new population. This makes the improvement process easier to observe and avoids presenting the first generation as a pretrained model.
+
+## Sensor Smoothing
+
+The gameplay uses a lightweight one-dimensional Kalman filter to smooth normalized raycasting distances before they are passed into the neural controller. This makes the demo more educational because users can observe that perception is not only about measuring distance, but also about stabilizing sensor input before control decisions are made.
+
+In this version, the learning system intentionally remains simple and transparent: raycasting sensors, a compact neural network, and evolutionary training.
+
 ## Algorithm Overview
 
 Each AI car receives the following input vector:

@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { Renderer } from '../game/Renderer';
 import { Simulation, type SimulationOptions } from '../game/Simulation';
 import type { DriverControl, SimulationStats, VisualOptions } from '../game/types';
+import type { DistanceUnit } from '../utils/distance';
 
 export interface GameCanvasHandle {
   resetTraining: () => void;
@@ -15,6 +16,7 @@ interface GameCanvasProps {
   visuals: VisualOptions;
   paused: boolean;
   speedMultiplier: number;
+  distanceUnit: DistanceUnit;
   onStats: (stats: SimulationStats) => void;
 }
 
@@ -35,7 +37,7 @@ const emptyKeys: KeyState = {
 };
 
 export const GameCanvas = forwardRef<GameCanvasHandle, GameCanvasProps>(function GameCanvas(
-  { options, visuals, paused, speedMultiplier, onStats },
+  { options, visuals, paused, speedMultiplier, distanceUnit, onStats },
   ref,
 ) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -45,6 +47,7 @@ export const GameCanvas = forwardRef<GameCanvasHandle, GameCanvasProps>(function
   const visualsRef = useRef(visuals);
   const pausedRef = useRef(paused);
   const speedRef = useRef(speedMultiplier);
+  const distanceUnitRef = useRef(distanceUnit);
   const onStatsRef = useRef(onStats);
   const keysRef = useRef<KeyState>({ ...emptyKeys });
 
@@ -79,6 +82,10 @@ export const GameCanvas = forwardRef<GameCanvasHandle, GameCanvasProps>(function
   useEffect(() => {
     speedRef.current = speedMultiplier;
   }, [speedMultiplier]);
+
+  useEffect(() => {
+    distanceUnitRef.current = distanceUnit;
+  }, [distanceUnit]);
 
   useEffect(() => {
     onStatsRef.current = onStats;
@@ -142,7 +149,7 @@ export const GameCanvas = forwardRef<GameCanvasHandle, GameCanvasProps>(function
           }
         }
 
-        activeRenderer.render(activeSimulation, visualsRef.current);
+        activeRenderer.render(activeSimulation, visualsRef.current, distanceUnitRef.current);
 
         if (time - previousStatsTime > 120) {
           const fps = 1 / delta;

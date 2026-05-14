@@ -1,6 +1,8 @@
 import type { Car } from './Car';
 import type { Simulation } from './Simulation';
 import type { Track, VisualOptions } from './types';
+import type { DistanceUnit } from '../utils/distance';
+import { formatDistanceByUnit } from '../utils/distance';
 
 export class Renderer {
   private readonly ctx: CanvasRenderingContext2D;
@@ -9,7 +11,7 @@ export class Renderer {
     this.ctx = ctx;
   }
 
-  render(simulation: Simulation, visuals: VisualOptions) {
+  render(simulation: Simulation, visuals: VisualOptions, distanceUnit: DistanceUnit) {
     const canvas = this.ctx.canvas;
     const width = canvas.width;
     const height = canvas.height;
@@ -24,7 +26,7 @@ export class Renderer {
     this.drawCars(simulation.cars, bestCar);
 
     if (visuals.showSensors && bestCar && bestCar.alive) {
-      this.drawSensors(bestCar);
+      this.drawSensors(bestCar, distanceUnit);
     }
 
     this.ctx.restore();
@@ -79,7 +81,6 @@ export class Renderer {
     }
 
     this.ctx.save();
-
     this.ctx.lineCap = 'round';
     this.ctx.lineJoin = 'round';
 
@@ -221,14 +222,19 @@ export class Renderer {
     this.ctx.restore();
   }
 
-  private drawSensors(car: Car) {
+  private drawSensors(car: Car, distanceUnit: DistanceUnit) {
     this.ctx.save();
 
     for (const sensor of car.sensors) {
       const end = sensor.hit ?? sensor.end;
+      const measuredDistance = sensor.normalizedDistance * 190;
+      const label = formatDistanceByUnit(measuredDistance, distanceUnit);
+      const labelX = sensor.start.x + (end.x - sensor.start.x) * 0.62;
+      const labelY = sensor.start.y + (end.y - sensor.start.y) * 0.62;
+
       this.ctx.strokeStyle = sensor.hit ? '#0f172a' : 'rgba(100,116,139,0.25)';
       this.ctx.lineWidth = sensor.hit ? 2 : 1.2;
-      this.ctx.globalAlpha = sensor.hit ? 0.8 : 0.35;
+      this.ctx.globalAlpha = sensor.hit ? 0.82 : 0.35;
 
       this.ctx.beginPath();
       this.ctx.moveTo(sensor.start.x, sensor.start.y);
@@ -244,6 +250,25 @@ export class Renderer {
         this.ctx.fill();
         this.ctx.stroke();
       }
+
+      this.ctx.globalAlpha = 0.92;
+      this.ctx.font = '700 10px Inter, system-ui, sans-serif';
+      this.ctx.textBaseline = 'middle';
+      const textWidth = this.ctx.measureText(label).width;
+      const boxWidth = textWidth + 10;
+      const boxHeight = 17;
+
+      this.ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      this.roundRect(labelX - boxWidth / 2, labelY - boxHeight / 2, boxWidth, boxHeight, 6);
+      this.ctx.fill();
+
+      this.ctx.strokeStyle = 'rgba(15,23,42,0.16)';
+      this.ctx.lineWidth = 1;
+      this.roundRect(labelX - boxWidth / 2, labelY - boxHeight / 2, boxWidth, boxHeight, 6);
+      this.ctx.stroke();
+
+      this.ctx.fillStyle = '#0f172a';
+      this.ctx.fillText(label, labelX - textWidth / 2, labelY);
     }
 
     this.ctx.restore();

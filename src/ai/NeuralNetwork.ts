@@ -30,11 +30,11 @@ export class NeuralNetwork {
         const neuronWeights: number[] = [];
 
         for (let column = 0; column < columns; column += 1) {
-          neuronWeights.push(randomize ? randomRange(-1, 1) : 0);
+          neuronWeights.push(randomize ? randomRange(-0.65, 0.65) : 0);
         }
 
         layerWeights.push(neuronWeights);
-        layerBiases.push(randomize ? randomRange(-1, 1) : 0);
+        layerBiases.push(randomize ? randomRange(-0.45, 0.45) : 0);
       }
 
       this.weights.push(layerWeights);

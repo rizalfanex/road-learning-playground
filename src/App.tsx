@@ -27,7 +27,7 @@ const initialLogs: ActivityLogEntry[] = [
     id: 1,
     time: '--:--:--',
     tone: 'info',
-    text: 'Simulation initialized. Waiting for the first population to start learning.',
+    text: 'Simulation initialized. Generation 1 starts as random exploration, not a trained model.',
   },
 ];
 
@@ -41,14 +41,15 @@ export default function App() {
   const [populationSize, setPopulationSize] = useState(90);
   const [mutationRate, setMutationRate] = useState(0.12);
   const [speedMultiplier, setSpeedMultiplier] = useState(1);
-  const [distanceUnit, setDistanceUnit] = useState<DistanceUnit>('cm');
+  const [distanceUnit, setDistanceUnit] = useState<DistanceUnit>('mm');
+  const [kalmanEnabled, setKalmanEnabled] = useState(true);
   const [paused, setPaused] = useState(false);
   const [followBest, setFollowBest] = useState(true);
   const [showSensors, setShowSensors] = useState(true);
   const [showCheckpoints, setShowCheckpoints] = useState(true);
   const [stats, setStats] = useState<SimulationStats>(initialStats);
   const [activityLogs, setActivityLogs] = useState<ActivityLogEntry[]>(initialLogs);
-  const [notice, setNotice] = useState('Ready. Start training and observe how each generation improves over time.');
+  const [notice, setNotice] = useState('Ready. Generation 1 begins as random exploration; later generations evolve from stronger controllers.');
 
   const simulationOptions = useMemo<SimulationOptions>(
     () => ({
@@ -56,6 +57,7 @@ export default function App() {
       mode,
       populationSize,
       mutationRate,
+      kalmanEnabled,
     }),
     [trackId, mode, populationSize, mutationRate],
   );
@@ -83,22 +85,30 @@ export default function App() {
     }
 
     if (stats.generation > previous.generation) {
-      pushLog(
-        'Generation ' + stats.generation + ' started. The best previous models were selected and mutated.',
-        'success',
-      );
+      const message =
+        stats.generation === 1
+          ? 'Generation 1 started as random exploration.'
+          : 'Generation ' + stats.generation + ' started. The best previous models were selected and mutated.';
+
+      pushLog(message, 'success');
     }
 
     if (stats.bestFitness > previous.bestFitness + 250) {
       pushLog(
-        'Best fitness improved to ' + Math.round(stats.bestFitness).toLocaleString('en-US') + '. Distance: ' + bestDistance + '.',
+        'Best fitness improved to ' +
+          Math.round(stats.bestFitness).toLocaleString('en-US') +
+          '. Distance: ' +
+          bestDistance +
+          '.',
         'success',
       );
     }
 
     if (stats.checkpoints > previous.checkpoints) {
       pushLog(
-        'Best car passed checkpoint ' + stats.checkpoints + '. The controller is receiving positive progress feedback.',
+        'Best car passed checkpoint ' +
+          stats.checkpoints +
+          '. The controller is receiving positive progress feedback.',
         'info',
       );
     }
@@ -133,7 +143,7 @@ export default function App() {
   function resetTraining() {
     canvasRef.current?.resetTraining();
     pushLog('Training was reset. A fresh population has been created.', 'warning');
-    setNotice('Training has been reset and a new generation has been created.');
+    setNotice('Training has been reset. Generation 1 starts again as random exploration.');
   }
 
   function resetBrain() {
@@ -144,13 +154,19 @@ export default function App() {
 
   function saveBest() {
     const ok = canvasRef.current?.saveBest() ?? false;
-    pushLog(ok ? 'Best model saved to browser storage.' : 'Save requested, but no trained model is available yet.', ok ? 'success' : 'warning');
+    pushLog(
+      ok ? 'Best model saved to browser storage.' : 'Save requested, but no trained model is available yet.',
+      ok ? 'success' : 'warning',
+    );
     setNotice(ok ? 'The best model has been saved in your browser.' : 'No trained model is available yet.');
   }
 
   function loadBest() {
     const ok = canvasRef.current?.loadBest() ?? false;
-    pushLog(ok ? 'Saved model loaded. New cars are seeded from the stored best model.' : 'Load requested, but no saved model was found.', ok ? 'success' : 'warning');
+    pushLog(
+      ok ? 'Saved model loaded. New cars are seeded from the stored best model.' : 'Load requested, but no saved model was found.',
+      ok ? 'success' : 'warning',
+    );
     setNotice(ok ? 'The saved model has been loaded successfully.' : 'No saved model was found in this browser.');
   }
 
@@ -161,7 +177,17 @@ export default function App() {
 
   function handleDistanceUnitChange(nextUnit: DistanceUnit) {
     setDistanceUnit(nextUnit);
-    pushLog('Distance display changed to ' + nextUnit + '. Telemetry values are now shown using the selected scale.', 'info');
+    pushLog('Distance display changed to ' + nextUnit + '. Sensor labels and telemetry now use the selected scale.', 'info');
+  }
+
+  function handleKalmanEnabledChange(nextValue: boolean) {
+    setKalmanEnabled(nextValue);
+    pushLog(
+      nextValue
+        ? 'Kalman filter enabled. Sensor distance inputs are smoothed before the neural controller reads them.'
+        : 'Kalman filter disabled. The controller now receives raw raycasting distance values.',
+      'info',
+    );
   }
 
   return (
@@ -220,6 +246,7 @@ export default function App() {
             visuals={visualOptions}
             paused={paused}
             speedMultiplier={speedMultiplier}
+            distanceUnit={distanceUnit}
             onStats={setStats}
           />
           <div className="notice-bar">{notice}</div>
@@ -235,6 +262,7 @@ export default function App() {
             mutationRate={mutationRate}
             speedMultiplier={speedMultiplier}
             distanceUnit={distanceUnit}
+            kalmanEnabled={kalmanEnabled}
             paused={paused}
             followBest={followBest}
             showSensors={showSensors}
@@ -245,6 +273,7 @@ export default function App() {
             onMutationRateChange={setMutationRate}
             onSpeedMultiplierChange={setSpeedMultiplier}
             onDistanceUnitChange={handleDistanceUnitChange}
+            onKalmanEnabledChange={handleKalmanEnabledChange}
             onPausedChange={setPaused}
             onFollowBestChange={setFollowBest}
             onShowSensorsChange={setShowSensors}
