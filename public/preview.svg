@@ -1,0 +1,27 @@
+<svg width="1280" height="720" viewBox="0 0 1280 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1280" height="720" fill="#050816"/>
+  <circle cx="230" cy="140" r="260" fill="#42e8f4" opacity="0.16"/>
+  <circle cx="1010" cy="620" r="300" fill="#7cf56d" opacity="0.10"/>
+  <path d="M215 372C240 160 445 87 634 114C829 142 1034 222 1014 382C992 556 789 636 572 603C345 568 190 553 215 372Z" fill="#151B2F" stroke="#42E8F4" stroke-width="10"/>
+  <path d="M331 374C352 250 478 202 626 219C773 237 900 282 895 378C889 493 747 529 586 509C421 488 310 497 331 374Z" fill="#050816" stroke="#1E293B" stroke-width="6"/>
+  <g filter="url(#glow)">
+    <line x1="272" y1="339" x2="448" y2="289" stroke="#42E8F4" stroke-width="3" opacity="0.8"/>
+    <line x1="272" y1="339" x2="467" y2="339" stroke="#42E8F4" stroke-width="3" opacity="0.8"/>
+    <line x1="272" y1="339" x2="441" y2="407" stroke="#42E8F4" stroke-width="3" opacity="0.8"/>
+    <rect x="246" y="322" width="52" height="28" rx="6" fill="#FFFFFF"/>
+    <path d="M299 336L318 322V350L299 336Z" fill="#67E8F9"/>
+  </g>
+  <text x="78" y="105" fill="#F8FAFC" font-family="Arial, sans-serif" font-size="66" font-weight="800">NeuroDrive Lab</text>
+  <text x="82" y="157" fill="#A8B7D4" font-family="Arial, sans-serif" font-size="28">Self-driving car AI game with raycasting, neural networks, and neuroevolution.</text>
+  <rect x="82" y="570" width="1116" height="78" rx="22" fill="#0F172A" opacity="0.78" stroke="#334155"/>
+  <text x="116" y="620" fill="#67E8F9" font-family="Arial, sans-serif" font-size="28" font-weight="700">React + TypeScript + Canvas + Genetic Algorithm</text>
+  <defs>
+    <filter id="glow" x="150" y="210" width="360" height="260" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+</svg>
